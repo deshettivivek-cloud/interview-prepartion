@@ -1,0 +1,13 @@
+boto3
+streamlit
+python-dotenv
+fastapi
+uvicorn
+requests
+opencv-python
+mediapipe
+numpy
+pillow
+PyPDF2
+python-multipart
+uuid

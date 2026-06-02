@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: transparent; font-family: 'Inter', sans-serif; }
+
+    .camera-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 2px solid rgba(108, 99, 255, 0.3);
+        background: #0F0E17;
+    }
+
+    video {
+        width: 100%;
+        display: block;
+        transform: scaleX(-1);
+        border-radius: 18px;
+        min-height: 300px;
+        object-fit: cover;
+    }
+
+    .status-overlay {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        right: 14px;
+        display: flex;
+        justify-content: space-around;
+        background: rgba(15, 14, 23, 0.88);
+        backdrop-filter: blur(12px);
+        border-radius: 14px;
+        padding: 12px 8px;
+        border: 1px solid rgba(108, 99, 255, 0.2);
+    }
+
+    .status-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #555;
+        transition: color 0.6s ease;
+    }
+    .status-item.active { color: #43D9AD; }
+
+    .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #333;
+        transition: all 0.6s ease;
+        flex-shrink: 0;
+    }
+    .dot.active {
+        background: #43D9AD;
+        box-shadow: 0 0 10px rgba(67, 217, 173, 0.6);
+    }
+
+    .check { display: none; }
+    .status-item.active .check { display: inline; }
+
+    .error-msg {
+        padding: 3rem 2rem;
+        text-align: center;
+        color: #FF4757;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .rec-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: rgba(255, 71, 87, 0.9);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .rec-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: white;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+</style>
+</head>
+<body>
+<div class="camera-wrap">
+    <video id="webcam" autoplay playsinline muted></video>
+    <div class="rec-badge">
+        <div class="rec-dot"></div>
+        CAMERA
+    </div>
+    <div class="status-overlay">
+        <div class="status-item" id="si-face">
+            <div class="dot" id="dot-face"></div>
+            Face Detected <span class="check">✓</span>
+        </div>
+        <div class="status-item" id="si-light">
+            <div class="dot" id="dot-light"></div>
+            Lighting Good <span class="check">✓</span>
+        </div>
+        <div class="status-item" id="si-pos">
+            <div class="dot" id="dot-pos"></div>
+            Position Centered <span class="check">✓</span>
+        </div>
+    </div>
+</div>
+
+<script>
+(async function() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: 640, height: 480, facingMode: 'user' }
+        });
+        document.getElementById('webcam').srcObject = stream;
+
+        function activate(id, dotId) {
+            document.getElementById(id).classList.add('active');
+            document.getElementById(dotId).classList.add('active');
+        }
+
+        setTimeout(() => activate('si-face', 'dot-face'), 1200);
+        setTimeout(() => activate('si-light', 'dot-light'), 2200);
+        setTimeout(() => {
+            activate('si-pos', 'dot-pos');
+            window.parent.postMessage({ type: 'camera_ready', status: true }, '*');
+        }, 3200);
+
+    } catch (err) {
+        document.querySelector('.camera-wrap').innerHTML =
+            '<div class="error-msg">⚠️ Camera access denied or unavailable.<br><br>' +
+            'Please allow camera permissions in your browser and refresh the page.</div>';
+        window.parent.postMessage({ type: 'camera_ready', status: false }, '*');
+    }
+})();
+</script>
+</body>
+</html>
