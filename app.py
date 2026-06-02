@@ -15,22 +15,22 @@ API_BASE = "http://localhost:8000"
 st.set_page_config(page_title="InterviewAI Pro", page_icon="\U0001f3af", layout="wide")
 
 # Raw CSS that replicates all Tailwind utilities used in this app
-UTILITY_CSS = """
+UTILITY_CSS = r"""
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* --- Base --- */
-.stApp { background: #FAFBFF !important; font-family: 'Plus Jakarta Sans', sans-serif; }
+.stApp { background: #0B0F19 !important; font-family: 'Plus Jakarta Sans', sans-serif; color: #F9FAFB !important; }
 /* --- Streamlit overrides --- */
 .stButton > button { all:unset; display:block; width:100%; text-align:center; cursor:pointer; background:linear-gradient(135deg,#5B5FED,#8B5CF6)!important; color:#fff!important; border-radius:14px!important; padding:0.7rem 1.5rem!important; font-weight:600!important; font-size:0.95rem!important; box-shadow:0 4px 15px rgba(91,95,237,0.25)!important; transition:all 0.25s!important; }
 .stButton > button:hover { transform:translateY(-2px)!important; box-shadow:0 8px 25px rgba(91,95,237,0.35)!important; }
-.stTextArea textarea { background:#fff!important; border:1.5px solid #E5E7EB!important; border-radius:14px!important; color:#1A1D3B!important; }
+.stTextArea textarea { background: #161F30 !important; border: 1.5px solid rgba(255,255,255,0.1) !important; border-radius:14px!important; color: #F9FAFB !important; }
 .stTextArea textarea:focus { border-color:#5B5FED!important; box-shadow:0 0 0 4px rgba(91,95,237,0.1)!important; }
-.stSelectbox > div > div { background:#fff!important; border:1.5px solid #E5E7EB!important; border-radius:14px!important; }
+.stSelectbox > div > div { background: #161F30 !important; border: 1.5px solid rgba(255,255,255,0.1) !important; border-radius:14px!important; color: #F9FAFB !important; }
 .stProgress > div > div { background:linear-gradient(90deg,#5B5FED,#8B5CF6,#00C9A7)!important; border-radius:10px!important; }
-.stTabs [data-baseweb="tab-list"] { background:#F0F2FF!important; border-radius:14px!important; padding:4px!important; }
-.stTabs [aria-selected="true"] { background:#fff!important; color:#5B5FED!important; font-weight:600!important; border-radius:10px!important; }
-.stExpander { border:1px solid #E5E7EB!important; border-radius:14px!important; background:#fff!important; }
-.stFileUploader { border:2px dashed #BCC3FF!important; border-radius:16px!important; background:#F0F2FF!important; }
+.stTabs [data-baseweb="tab-list"] { background: #161F30 !important; border-radius:14px!important; padding:4px!important; }
+.stTabs [aria-selected="true"] { background: #1E293B !important; color: #8B93FF !important; font-weight:600!important; border-radius:10px!important; }
+.stExpander { border: 1px solid rgba(255,255,255,0.08) !important; border-radius:14px!important; background: #111827 !important; color: #F9FAFB !important; }
+.stFileUploader { border: 2px dashed #5B5FED !important; border-radius:16px!important; background: #161F30 !important; }
 input[type="range"] { accent-color:#5B5FED!important; }
 /* --- Display --- */
 .flex { display:flex; } .inline-flex { display:inline-flex; }
@@ -65,39 +65,39 @@ input[type="range"] { accent-color:#5B5FED!important; }
 .uppercase { text-transform:uppercase; } .text-center { text-align:center; } .text-right { text-align:right; } .text-left { text-align:left; }
 /* --- Text Colors --- */
 .text-white { color:#fff !important; } .text-transparent { color:transparent !important; }
-.text-gray-400 { color:#9CA3AF !important; } .text-gray-500 { color:#6B7280 !important; } .text-gray-600 { color:#4B5563 !important; } .text-gray-700 { color:#374151 !important; } .text-gray-800 { color:#1F2937 !important; } .text-gray-900 { color:#111827 !important; }
+.text-gray-400 { color:#6B7280 !important; } .text-gray-500 { color:#9CA3AF !important; } .text-gray-600 { color:#E5E7EB !important; } .text-gray-700 { color:#F3F4F6 !important; } .text-gray-800 { color:#F9FAFB !important; } .text-gray-900 { color:#F9FAFB !important; }
 .text-brand-100 { color:#DDE1FF !important; } .text-brand-500 { color:#5B5FED !important; } .text-brand-600 { color:#4347D9 !important; }
-.text-emerald-600 { color:#059669 !important; } .text-emerald-700 { color:#047857 !important; }
-.text-amber-600 { color:#D97706 !important; } .text-amber-700 { color:#B45309 !important; } .text-amber-800 { color:#92400E !important; }
+.text-emerald-600 { color:#10B981 !important; } .text-emerald-700 { color:#059669 !important; }
+.text-amber-600 { color:#F59E0B !important; } .text-amber-700 { color:#D97706 !important; } .text-amber-800 { color:#B45309 !important; }
 .text-red-500 { color:#EF4444 !important; } .text-red-600 { color:#DC2626 !important; }
-.text-green-500 { color:#22C55E !important; } .text-green-600 { color:#16A34A !important; }
-.text-yellow-500 { color:#EAB308 !important; } .text-yellow-600 { color:#CA8A04 !important; }
+.text-green-500 { color:#10B981 !important; } .text-green-600 { color:#059669 !important; }
+.text-yellow-500 { color:#F59E0B !important; } .text-yellow-600 { color:#D97706 !important; }
 /* --- Backgrounds --- */
-.bg-white { background-color:#fff; } .bg-transparent { background-color:transparent; }
-.bg-gray-100 { background-color:#F3F4F6; } .bg-gray-200 { background-color:#E5E7EB; }
-.bg-brand-50 { background-color:#EEF0FF; } .bg-brand-100 { background-color:#DDE1FF; } .bg-brand-500 { background-color:#5B5FED; }
-.bg-emerald-50 { background-color:#ECFDF5; } .bg-emerald-500 { background-color:#10B981; }
-.bg-amber-50 { background-color:#FFFBEB; }
-.bg-red-50 { background-color:#FEF2F2; }
-.bg-green-50 { background-color:#F0FDF4; } .bg-yellow-50 { background-color:#FEFCE8; }
-.bg-white\/20 { background-color:rgba(255,255,255,0.2); }
+.bg-white { background-color:#111827 !important; } .bg-transparent { background-color:transparent; }
+.bg-gray-100 { background-color:#161F30 !important; } .bg-gray-200 { background-color:#1E293B !important; }
+.bg-brand-50 { background-color:rgba(91,95,237,0.15) !important; } .bg-brand-100 { background-color:rgba(91,95,237,0.25) !important; } .bg-brand-500 { background-color:#5B5FED !important; }
+.bg-emerald-50 { background-color:rgba(16,185,129,0.15) !important; } .bg-emerald-500 { background-color:#10B981 !important; }
+.bg-amber-50 { background-color:rgba(245,158,11,0.15) !important; }
+.bg-red-50 { background-color:rgba(239,68,68,0.15) !important; }
+.bg-green-50 { background-color:rgba(16,185,129,0.15) !important; } .bg-yellow-50 { background-color:rgba(245,158,11,0.15) !important; }
+.bg-white\/20 { background-color:rgba(255,255,255,0.08) !important; }
 /* --- Gradients --- */
 .bg-gradient-to-br { background-image:linear-gradient(to bottom right, var(--tw-gradient-from), var(--tw-gradient-to)); }
 .bg-gradient-to-r { background-image:linear-gradient(to right, var(--tw-gradient-from), var(--tw-gradient-to)); }
 .from-brand-500 { --tw-gradient-from:#5B5FED; --tw-gradient-to:#5B5FED; }
-.from-brand-50 { --tw-gradient-from:#EEF0FF; --tw-gradient-to:#EEF0FF; }
-.to-purple-500 { --tw-gradient-to:#8B5CF6; } .to-purple-600 { --tw-gradient-to:#7C3AED; } .to-purple-50 { --tw-gradient-to:#FAF5FF; }
+.from-brand-50 { --tw-gradient-from:rgba(91,95,237,0.15); --tw-gradient-to:rgba(91,95,237,0.15); }
+.to-purple-500 { --tw-gradient-to:#8B5CF6; } .to-purple-600 { --tw-gradient-to:#7C3AED; } .to-purple-50 { --tw-gradient-to:rgba(139,92,246,0.15); }
 .bg-clip-text { -webkit-background-clip:text; background-clip:text; }
 /* --- Borders --- */
 .border { border-width:1px; border-style:solid; } .border-b { border-bottom-width:1px; border-bottom-style:solid; } .border-l-4 { border-left-width:4px; border-left-style:solid; }
-.border-gray-100 { border-color:#F3F4F6; } .border-gray-200 { border-color:#E5E7EB; }
-.border-brand-100 { border-color:#DDE1FF; } .border-brand-200 { border-color:#BCC3FF; } .border-brand-500 { border-color:#5B5FED; }
-.border-emerald-200 { border-color:#A7F3D0; } .border-amber-200 { border-color:#FDE68A; } .border-red-200 { border-color:#FECACA; }
-.border-green-200 { border-color:#BBF7D0; } .border-yellow-200 { border-color:#FEF08A; }
+.border-gray-100 { border-color:rgba(255,255,255,0.06) !important; } .border-gray-200 { border-color:rgba(255,255,255,0.08) !important; }
+.border-brand-100 { border-color:rgba(91,95,237,0.3) !important; } .border-brand-200 { border-color:rgba(91,95,237,0.4) !important; } .border-brand-500 { border-color:#5B5FED !important; }
+.border-emerald-200 { border-color:rgba(16,185,129,0.3) !important; } .border-amber-200 { border-color:rgba(245,158,11,0.3) !important; } .border-red-200 { border-color:rgba(239,68,68,0.3) !important; }
+.border-green-200 { border-color:rgba(16,185,129,0.3) !important; } .border-yellow-200 { border-color:rgba(245,158,11,0.3) !important; }
 /* --- Radius --- */
 .rounded-full { border-radius:9999px; } .rounded-lg { border-radius:0.5rem; } .rounded-xl { border-radius:0.75rem; } .rounded-2xl { border-radius:1rem; } .rounded-3xl { border-radius:1.5rem; }
 /* --- Shadows --- */
-.shadow-soft { box-shadow:0 2px 15px rgba(91,95,237,0.08); } .shadow-card { box-shadow:0 4px 24px rgba(91,95,237,0.10); }
+.shadow-soft { box-shadow:0 2px 15px rgba(0,0,0,0.3); } .shadow-card { box-shadow:0 4px 24px rgba(0,0,0,0.4); }
 /* --- Lists --- */
 .list-none { list-style:none; } .pl-0 { padding-left:0; }
 /* --- Animations --- */
@@ -108,8 +108,8 @@ input[type="range"] { accent-color:#5B5FED!important; }
 .animate-fade-in { animation:fadeIn 0.4s ease-out; } .animate-slide-up { animation:slideUp 0.4s ease-out; }
 .animate-slide-right { animation:slideRight 0.3s ease-out; } .animate-pulse-soft { animation:pulseSoft 2s infinite; }
 /* --- Ring --- */
-.ring-4 { box-shadow:0 0 0 4px var(--tw-ring-color,rgba(91,95,237,0.1)); }
-.ring-brand-100 { --tw-ring-color:#DDE1FF; }
+.ring-4 { box-shadow:0 0 0 4px var(--tw-ring-color,rgba(91,95,237,0.2)); }
+.ring-brand-100 { --tw-ring-color:rgba(91,95,237,0.3); }
 </style>
 """
 st.markdown(UTILITY_CSS, unsafe_allow_html=True)
@@ -179,21 +179,34 @@ def load_camera_html():
     except FileNotFoundError:
         return "<p style='color:#EF4444'>camera_component.html not found.</p>"
 
+def load_voice_recorder_html(session_id, q_num):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voice_recorder.html")
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            html = f.read()
+        # Replace the placeholders
+        html = html.replace("urlParams.get('session_id') || 'demo'", f"'{session_id}'")
+        html = html.replace("urlParams.get('q_num') || '1'", f"'{q_num}'")
+        html = html.replace("urlParams.get('api_base') || 'http://localhost:8000'", f"'{API_BASE}'")
+        return html
+    except FileNotFoundError:
+        return "<p style='color:#EF4444'>voice_recorder.html not found.</p>"
+
 # --- Top Navbar ---
 user = st.session_state.get("user")
 if user:
     pic_url = user.get("picture", "https://api.dicebear.com/7.x/adventurer/svg?seed=Default")
     user_name = user.get("name", "User")
     user_email = user.get("email", "")
-    user_html = f'<div style="display:flex;align-items:center;gap:10px;"><img src="{pic_url}" style="width:32px;height:32px;border-radius:50%;border:1.5px solid #5B5FED;" /><div style="display:flex;flex-direction:column;align-items:flex-start;"><span style="font-size:0.85rem;font-weight:600;color:#1F2937 !important;line-height:1.2;">{user_name}</span><span style="font-size:0.7rem;color:#9CA3AF !important;">{user_email}</span></div></div>'
+    user_html = f'<div style="display:flex;align-items:center;gap:10px;"><img src="{pic_url}" style="width:32px;height:32px;border-radius:50%;border:1.5px solid #5B5FED;" /><div style="display:flex;flex-direction:column;align-items:flex-start;"><span style="font-size:0.85rem;font-weight:600;color:#F9FAFB !important;line-height:1.2;">{user_name}</span><span style="font-size:0.7rem;color:#9CA3AF !important;">{user_email}</span></div></div>'
 else:
-    user_html = '<span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">\u2728 AI-Powered</span>'
+    user_html = '<span class="px-3 py-1 rounded-full text-xs font-semibold" style="background-color: rgba(16,185,129,0.15) !important; color: #10B981 !important; border: 1px solid rgba(16,185,129,0.3) !important;">\u2728 AI-Powered</span>'
 
 st.markdown(f"""
-<nav class="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200" style="margin:-1rem -1rem 1.5rem -1rem;padding:1rem 2rem;">
+<nav class="flex items-center justify-between px-6 py-4 border-b" style="margin:-1rem -1rem 1.5rem -1rem;padding:1rem 2rem; background-color: #0D1322 !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important;">
   <div class="flex items-center gap-3">
     <div class="w-9 h-9 bg-gradient-to-br from-brand-500 to-purple-500 rounded-xl flex items-center justify-center text-white font-bold text-sm">AI</div>
-    <span class="font-display font-bold text-gray-900 text-lg">InterviewAI Pro</span>
+    <span class="font-display font-bold text-lg" style="color: #F9FAFB !important;">InterviewAI Pro</span>
   </div>
   <div class="flex items-center gap-2">
     {user_html}
@@ -218,9 +231,9 @@ if st.session_state.screen == "login":
         
     st.markdown("""
     <div class="text-center py-10 px-4 animate-fade-in">
-      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold mb-6" style="background-color: #EEF0FF !important; color: #5B5FED !important; display: inline-flex;">✨ Welcome to InterviewAI Pro</div>
-      <h1 class="font-display text-4xl font-extrabold leading-tight mb-4" style="color: #1A1D3B !important;">Let's Get Started</h1>
-      <p class="text-sm max-w-md mx-auto mb-8" style="color: #6B7280 !important;">Sign up or sign in to configure AI-powered mock interviews tailored to your profile.</p>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold mb-6" style="background-color: rgba(91,95,237,0.15) !important; color: #8B93FF !important; border: 1px solid rgba(91,95,237,0.3) !important; display: inline-flex;">✨ Welcome to InterviewAI Pro</div>
+      <h1 class="font-display text-4xl font-extrabold leading-tight mb-4" style="color: #F9FAFB !important;">Let's Get Started</h1>
+      <p class="text-sm max-w-md mx-auto mb-8" style="color: #9CA3AF !important;">Sign up or sign in to configure AI-powered mock interviews tailored to your profile.</p>
     </div>
     """, unsafe_allow_html=True)
     
@@ -237,9 +250,9 @@ if st.session_state.screen == "login":
     c1, c2, c3 = st.columns([1, 1.5, 1])
     with c2:
         st.markdown("""
-        <div class="rounded-3xl border shadow-card p-8 animate-slide-up text-center mb-6" style="margin-bottom:20px; background-color: #FFFFFF !important; border: 1px solid #E5E7EB !important;">
+        <div class="rounded-3xl border shadow-card p-8 animate-slide-up text-center mb-6" style="margin-bottom:20px; background-color: #111827 !important; border: 1px solid rgba(255,255,255,0.06) !important;">
           <div class="w-14 h-14 bg-gradient-to-br from-brand-500 to-purple-500 rounded-2xl flex items-center justify-center text-white font-bold text-lg mx-auto mb-6">AI</div>
-          <h3 class="font-display font-bold text-lg mb-2" style="color: #1A1D3B !important;">Create Your Account</h3>
+          <h3 class="font-display font-bold text-lg mb-2" style="color: #F9FAFB !important;">Create Your Account</h3>
           <p class="text-xs mb-6" style="color: #9CA3AF !important;">Access smart resume parsing, customizable questions, and detailed hiring reports.</p>
         </div>
         """, unsafe_allow_html=True)
@@ -479,9 +492,33 @@ elif st.session_state.screen == "interview":
             w = st.session_state.warnings
             w_c = "#10B981" if w == 0 else "#F59E0B" if w < 3 else "#EF4444"
             st.markdown(f'<div class="text-center text-xs font-semibold mt-1" style="color:{w_c};">\u26a0\ufe0f Warnings: {w}</div>', unsafe_allow_html=True)
-    student_answer = st.text_area("Your Answer:", height=200, placeholder="Type your answer here\u2026", key=f"answer_{q_num}")
+    student_answer_key = f"answer_{q_num}"
+    student_answer = st.text_area("Your Answer:", height=200, placeholder="Type your answer here or record below...", key=student_answer_key)
     wc = len(student_answer.split()) if student_answer.strip() else 0
     st.markdown(f'<div class="text-right text-xs text-gray-400 -mt-2 mb-3">Word count: <span class="font-semibold text-gray-600">{wc}</span></div>', unsafe_allow_html=True)
+    
+    # Custom embedded Voice Recorder component
+    components.html(load_voice_recorder_html(st.session_state.session_id, q_num), height=120)
+    
+    # Import Spoken Answer button
+    if st.button("📥 Import Spoken Answer", key=f"btn_import_{q_num}", use_container_width=True):
+        with st.spinner("Importing recording..."):
+            try:
+                resp = requests.get(f"{API_BASE}/session/{st.session_state.session_id}/transcript/{q_num}", timeout=10)
+                if resp.status_code == 200:
+                    txt = resp.json().get("transcript", "")
+                    if txt:
+                        st.session_state[student_answer_key] = txt
+                        st.toast("Answer imported successfully! 🎙️")
+                        st.rerun()
+                    else:
+                        st.warning("No spoken transcript found. Click record below and speak your answer first.")
+                else:
+                    st.error("Failed to load transcript from the server.")
+            except Exception as e:
+                st.error(f"Error loading transcript: {e}")
+                
+    st.markdown('<div style="margin-top:15px;"></div>', unsafe_allow_html=True)
     b1, b2 = st.columns(2)
     with b1:
         if st.button("\U0001f4dd Submit Answer", key="btn_submit", use_container_width=True):

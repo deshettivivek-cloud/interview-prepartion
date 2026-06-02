@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: transparent; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; color: #F9FAFB; overflow: hidden; }
+
+    .recorder-card {
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 100px;
+        position: relative;
+    }
+
+    .mic-button {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #5B5FED, #8B5CF6);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        box-shadow: 0 4px 15px rgba(91, 95, 237, 0.3);
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+        z-index: 10;
+    }
+
+    .mic-button.recording {
+        background: linear-gradient(135deg, #EF4444, #DC2626);
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        animation: pulseRec 1.5s infinite;
+    }
+
+    .mic-button:hover {
+        transform: scale(1.05);
+    }
+
+    .status-area {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex-grow: 1;
+        overflow: hidden;
+        z-index: 5;
+    }
+
+    .status-title {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #9CA3AF;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 2px;
+    }
+
+    .status-desc {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #F9FAFB;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .visualizer-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.12;
+        pointer-events: none;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    @keyframes pulseRec {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+        70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .transcript-preview {
+        font-size: 0.75rem;
+        color: #8B93FF;
+        font-style: italic;
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+</head>
+<body>
+<div class="recorder-card">
+    <div class="visualizer-container">
+        <canvas id="visualizer"></canvas>
+    </div>
+    
+    <button class="mic-button" id="micBtn" onclick="toggleRecord()">
+        <span id="micIcon">🎙️</span>
+    </button>
+    
+    <div class="status-area">
+        <span class="status-title" id="statusTitle">Answer with Voice</span>
+        <span class="status-desc" id="statusDesc">Click microphone to record your answer</span>
+        <span class="transcript-preview" id="transcriptPreview"></span>
+    </div>
+</div>
+
+<script>
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let audioContext = null;
+    let analyser = null;
+    let dataArray = null;
+    let source = null;
+    let animationFrameId = null;
+
+    // Get parameters passed via URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const sessionId = urlParams.get('session_id') || 'demo';
+    const qNum = urlParams.get('q_num') || '1';
+    const apiBase = urlParams.get('api_base') || 'http://localhost:8000';
+
+    const micBtn = document.getElementById('micBtn');
+    const micIcon = document.getElementById('micIcon');
+    const statusTitle = document.getElementById('statusTitle');
+    const statusDesc = document.getElementById('statusDesc');
+    const transcriptPreview = document.getElementById('transcriptPreview');
+    const canvas = document.getElementById('visualizer');
+    const canvasCtx = canvas.getContext('2d');
+
+    // Resize canvas
+    function resizeCanvas() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function drawVisualizer() {
+        if (!isRecording) return;
+        
+        animationFrameId = requestAnimationFrame(drawVisualizer);
+        analyser.getByteTimeDomainData(dataArray);
+
+        canvasCtx.fillStyle = '#111827';
+        canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+        canvasCtx.lineWidth = 2;
+        canvasCtx.strokeStyle = '#5B5FED';
+        canvasCtx.beginPath();
+
+        const sliceWidth = canvas.width * 1.0 / analyser.frequencyBinCount;
+        let x = 0;
+
+        for (let i = 0; i < analyser.frequencyBinCount; i++) {
+            const v = dataArray[i] / 128.0;
+            const y = v * canvas.height / 2;
+
+            if (i === 0) {
+                canvasCtx.moveTo(x, y);
+            } else {
+                canvasCtx.lineTo(x, y);
+            }
+
+            x += sliceWidth;
+        }
+
+        canvasCtx.lineTo(canvas.width, canvas.height / 2);
+        canvasCtx.stroke();
+    }
+
+    async function toggleRecord() {
+        if (isRecording) {
+            stopRecording();
+        } else {
+            await startRecording();
+        }
+    }
+
+    async function startRecording() {
+        try {
+            audioChunks = [];
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            
+            // Set up Web Audio API for visualizer
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioContext.createAnalyser();
+            source = audioContext.createMediaStreamSource(stream);
+            source.connect(analyser);
+            analyser.fftSize = 256;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+            
+            // Set up MediaRecorder
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    audioChunks.push(event.data);
+                }
+            };
+
+            mediaRecorder.onstop = async () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                // Clean up stream tracks
+                stream.getTracks().forEach(track => track.stop());
+                
+                await uploadAndTranscribe(audioBlob);
+            };
+
+            mediaRecorder.start();
+            isRecording = true;
+            micBtn.classList.add('recording');
+            micIcon.textContent = '⏹️';
+            statusTitle.textContent = 'Recording...';
+            statusDesc.textContent = 'Speaking your answer. Click stop button when done.';
+            transcriptPreview.textContent = '';
+            
+            drawVisualizer();
+
+        } catch (err) {
+            console.error('Error starting audio recording:', err);
+            statusDesc.textContent = '⚠️ Microphone access denied or not found.';
+        }
+    }
+
+    function stopRecording() {
+        if (mediaRecorder && isRecording) {
+            mediaRecorder.stop();
+            isRecording = false;
+            micBtn.classList.remove('recording');
+            micIcon.textContent = '🎙️';
+            statusTitle.textContent = 'Transcribing...';
+            statusDesc.textContent = 'Processing speech with Deepgram AI...';
+            
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+            if (audioContext) {
+                audioContext.close();
+            }
+            
+            // Clear canvas
+            canvasCtx.fillStyle = '#111827';
+            canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+
+    async function uploadAndTranscribe(audioBlob) {
+        try {
+            const formData = new FormData();
+            formData.append('file', audioBlob, 'answer.wav');
+
+            const uploadUrl = `${apiBase}/transcribe-audio`;
+            const response = await fetch(uploadUrl, {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error(`API error ${response.status}`);
+            }
+
+            const data = await response.json();
+            if (data.error) {
+                throw new Error(data.error);
+            }
+
+            const transcript = data.transcript;
+            console.log('Transcription result:', transcript);
+
+            if (!transcript || transcript.trim() === '') {
+                statusTitle.textContent = 'Ready';
+                statusDesc.textContent = '⚠️ Could not recognize any speech. Try again.';
+                return;
+            }
+
+            // Save the transcript to session on FastAPI backend
+            const saveUrl = `${apiBase}/session/${sessionId}/transcript/${qNum}`;
+            const saveResp = await fetch(saveUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ text: transcript })
+            });
+
+            if (saveResp.ok) {
+                statusTitle.textContent = 'Speech Recognized!';
+                statusDesc.textContent = 'Transcribed! Click "Import Spoken Answer" in the app.';
+                transcriptPreview.textContent = `"${transcript}"`;
+            } else {
+                throw new Error('Failed to save to session');
+            }
+
+        } catch (err) {
+            console.error('Transcription failed:', err);
+            statusTitle.textContent = 'Ready';
+            statusDesc.textContent = `⚠️ Error: ${err.message || 'Failed to process'}`;
+        }
+    }
+</script>
+</body>
+</html>

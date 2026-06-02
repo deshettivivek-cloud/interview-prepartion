@@ -366,6 +366,62 @@ def get_session_data(session_id: str):
 
 
 # ---------------------------------------------------------------------------
+# Speech-to-Text Endpoints
+# ---------------------------------------------------------------------------
+
+@app.post("/transcribe-audio")
+async def transcribe_audio_route(file: UploadFile = File(...)):
+    """Transcribe uploaded audio file using Deepgram API."""
+    import os
+    import requests
+    try:
+        api_key = os.environ.get("DEEPGRAM_API_KEY") or os.environ.get("ASSEMBLYAI_API_KEY")
+        if not api_key:
+            return {"error": "Deepgram API key not configured"}
+            
+        url = "https://api.deepgram.com/v1/listen?model=nova-2&smart_format=true"
+        headers = {
+            "Authorization": f"Token {api_key}",
+            "Content-Type": file.content_type or "audio/wav"
+        }
+        
+        audio_data = await file.read()
+        res = requests.post(url, headers=headers, data=audio_data, timeout=30)
+        
+        if res.status_code == 200:
+            res_json = res.json()
+            try:
+                transcript = res_json['results']['channels'][0]['alternatives'][0]['transcript']
+                return {"transcript": transcript}
+            except KeyError:
+                return {"error": "Unexpected Deepgram response format", "details": res_json}
+        else:
+            return {"error": f"Deepgram failed with code {res.status_code}: {res.text}"}
+            
+    except Exception as e:
+        return {"error": f"Failed to transcribe: {str(e)}"}
+
+
+@app.post("/session/{session_id}/transcript/{q_num}")
+def store_question_transcript(session_id: str, q_num: int, payload: TextPayload):
+    """Store transcript for a session and question number."""
+    if session_id not in sessions:
+        sessions[session_id] = {}
+    if "transcripts" not in sessions[session_id]:
+        sessions[session_id]["transcripts"] = {}
+    sessions[session_id]["transcripts"][str(q_num)] = payload.text
+    return {"status": "success"}
+
+
+@app.get("/session/{session_id}/transcript/{q_num}")
+def get_question_transcript(session_id: str, q_num: int):
+    """Retrieve transcript for a session and question number."""
+    sess = sessions.get(session_id, {})
+    transcripts = sess.get("transcripts", {})
+    return {"transcript": transcripts.get(str(q_num), "")}
+
+
+# ---------------------------------------------------------------------------
 # Entry-point
 # ---------------------------------------------------------------------------
 
